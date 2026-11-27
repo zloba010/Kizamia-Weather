@@ -17,6 +17,12 @@
             --glass-border: 2px solid transparent;
             --shadow-color: rgba(0,0,0,0.1);
             --muted: rgba(62, 39, 35, 0.55);
+            
+            /* Усиленные цвета частиц для светлой темы */
+            --rain-color: rgba(70, 90, 120, 0.7);
+            --snow-color: rgba(255, 255, 255, 0.95);
+            --cloud-color: rgba(170, 190, 210, 0.75);
+            --sun-color: rgba(255, 200, 50, 0.3);
         }
         [data-theme="dark"] {
             --bg-color: #2c1e16;
@@ -30,6 +36,12 @@
             --glass-border: 2px solid transparent;
             --shadow-color: rgba(0,0,0,0.4);
             --muted: rgba(230, 213, 195, 0.55);
+            
+            /* Усиленные цвета частиц для темной темы */
+            --rain-color: rgba(160, 190, 230, 0.65);
+            --snow-color: rgba(255, 255, 255, 0.9);
+            --cloud-color: rgba(130, 140, 150, 0.55);
+            --sun-color: rgba(255, 210, 60, 0.25);
         }
         [data-theme="glass"] {
             --bg-color: #e2e8f0;
@@ -43,6 +55,12 @@
             --glass-border: 1.5px solid rgba(255, 255, 255, 0.8);
             --shadow-color: rgba(0, 0, 0, 0.08);
             --muted: rgba(45, 55, 72, 0.55);
+            
+            /* Усиленные цвета частиц для темы стекло */
+            --rain-color: rgba(255, 255, 255, 0.65);
+            --snow-color: rgba(255, 255, 255, 0.95);
+            --cloud-color: rgba(255, 255, 255, 0.45);
+            --sun-color: rgba(255, 255, 255, 0.3);
         }
         * {
             box-sizing: border-box;
@@ -57,6 +75,7 @@
             min-height: 100vh;
             position: relative;
             padding: 20px;
+            overflow-x: hidden;
         }
         body[data-theme="glass"] {
             background: 
@@ -72,6 +91,71 @@
             100% { background-position: 100% 100%; }
         }
 
+        /* ===== ФОНОВЫЕ АНИМАЦИИ ПОГОДЫ ===== */
+        #weather-bg {
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none;
+            z-index: 0;
+            overflow: hidden;
+        }
+        .rain-drop {
+            position: absolute;
+            width: 2px;
+            height: 22px;
+            background: linear-gradient(to bottom, transparent, var(--rain-color));
+            animation: fall linear infinite;
+        }
+        @keyframes fall {
+            to { transform: translateY(110vh); }
+        }
+        .snowflake {
+            position: absolute;
+            background: var(--snow-color);
+            border-radius: 50%;
+            box-shadow: 0 0 4px rgba(255,255,255,0.5);
+            animation: snowfall linear infinite;
+        }
+        @keyframes snowfall {
+            0% { transform: translateY(-10vh) translateX(0); }
+            50% { transform: translateY(50vh) translateX(20px); }
+            100% { transform: translateY(110vh) translateX(-20px); }
+        }
+        .cloud-particle {
+            position: absolute;
+            background: var(--cloud-color);
+            border-radius: 50%;
+            filter: blur(30px);
+            animation: drift linear infinite;
+        }
+        @keyframes drift {
+            from { transform: translateX(-200px); }
+            to { transform: translateX(100vw); }
+        }
+        .sun-ray {
+            position: absolute;
+            background: radial-gradient(circle, var(--sun-color) 0%, transparent 70%);
+            border-radius: 50%;
+            animation: pulse 8s ease-in-out infinite alternate;
+        }
+        @keyframes pulse {
+            0% { transform: scale(1); opacity: 0.6; }
+            100% { transform: scale(1.3); opacity: 1; }
+        }
+        .thunder-flash {
+            position: absolute;
+            inset: 0;
+            background: white;
+            opacity: 0;
+            animation: flash 5s infinite;
+        }
+        @keyframes flash {
+            0%, 94%, 97%, 100% { opacity: 0; }
+            95% { opacity: 0.15; }
+            96% { opacity: 0; }
+            98% { opacity: 0.1; }
+        }
+
         /* ===== HEADER ===== */
         .top-bar {
             display: flex;
@@ -80,6 +164,8 @@
             max-width: 1000px;
             margin: 0 auto 30px;
             gap: 12px;
+            position: relative;
+            z-index: 1;
         }
         .back-link {
             display: flex;
@@ -134,6 +220,8 @@
         .container {
             max-width: 1000px;
             margin: 0 auto;
+            position: relative;
+            z-index: 1;
         }
 
         /* ===== HERO КАРТОЧКА ===== */
@@ -229,6 +317,8 @@
             grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
             gap: 14px;
             margin-bottom: 24px;
+            position: relative;
+            z-index: 1;
         }
         .detail-card {
             background: var(--panel-bg);
@@ -275,6 +365,8 @@
             backdrop-filter: var(--glass-blur);
             -webkit-backdrop-filter: var(--glass-blur);
             box-shadow: 0 8px 30px var(--shadow-color);
+            position: relative;
+            z-index: 1;
         }
         .forecast-title {
             font-size: 1rem;
@@ -338,6 +430,8 @@
         .loading-state {
             text-align: center;
             padding: 80px 20px;
+            position: relative;
+            z-index: 1;
         }
         .loading-spinner {
             width: 50px;
@@ -361,16 +455,21 @@
             max-width: 1000px;
             margin: 30px auto 0;
             text-align: center;
-            font-size: 0.8rem;
+            font-size: 0.85rem;
             color: var(--muted);
+            position: relative;
+            z-index: 1;
         }
         .footer a {
             color: var(--text-color);
             text-decoration: none;
             font-weight: 600;
+            border-bottom: 1px solid transparent;
+            transition: border-color 0.2s, color 0.2s;
         }
         .footer a:hover {
             color: var(--accent-color);
+            border-bottom-color: var(--accent-color);
         }
 
         /* ===== АДАПТИВ ===== */
@@ -407,8 +506,11 @@
 </head>
 <body data-theme="light">
 
+    <!-- Контейнер для фоновых анимаций погоды -->
+    <div id="weather-bg"></div>
+
     <div class="top-bar">
-        <a href="/" class="back-link" title="Вернуться на главную">
+        <a href="https://zloba010.github.io/troubletab/" class="back-link" title="Вернуться на главную">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
                 <polyline points="15 18 9 12 15 6"></polyline>
             </svg>
@@ -428,7 +530,7 @@
     </div>
 
     <div class="footer">
-        <p>Kizamia Погода · часть экосистемы <a href="/">TroubleTab</a> · данные: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo</a></p>
+        <p>проект был написан <a href="https://github.com/zloba010" target="_blank" rel="noopener">kizamia</a></p>
     </div>
 
     <script>
@@ -574,6 +676,59 @@
             } catch(e) { return 'Moscow'; }
         }
 
+        // ===== ФОНОВЫЕ АНИМАЦИИ (УСИЛЕННЫЕ) =====
+        function updateWeatherBackground(code) {
+            const bg = document.getElementById('weather-bg');
+            bg.innerHTML = ''; 
+
+            const createElements = (className, count, styleFn) => {
+                for (let i = 0; i < count; i++) {
+                    const el = document.createElement('div');
+                    el.className = className;
+                    styleFn(el);
+                    bg.appendChild(el);
+                }
+            };
+
+            // Ясно (0, 1)
+            if ([0, 1].includes(code)) {
+                createElements('sun-ray', 5, (el) => {
+                    el.style.cssText = `width:${200 + Math.random()*250}px; height:${200 + Math.random()*250}px; top:${Math.random()*80}%; left:${Math.random()*80}%; animation-delay: ${Math.random()*5}s;`;
+                });
+            }
+            // Облачно / Туман (2, 3, 45, 48)
+            else if ([2, 3, 45, 48].includes(code)) {
+                createElements('cloud-particle', 8, (el) => {
+                    el.style.cssText = `width:${200 + Math.random()*300}px; height:${100 + Math.random()*150}px; top:${Math.random()*70}%; left:${Math.random()*100}%; animation-duration: ${35 + Math.random()*45}s; animation-delay: -${Math.random()*30}s;`;
+                });
+            }
+            // Дождь / Морось (51-67, 80-82)
+            else if ([51,53,55,56,57,61,63,65,66,67,80,81,82].includes(code)) {
+                const isHeavy = [63,65,66,67,80,81,82].includes(code);
+                const count = isHeavy ? 150 : 80;
+                createElements('rain-drop', count, (el) => {
+                    el.style.cssText = `left:${Math.random()*100}%; top:-30px; animation-duration: ${0.4 + Math.random()*0.4}s; animation-delay: ${Math.random()*2}s; opacity: ${0.5 + Math.random()*0.5};`;
+                });
+            }
+            // Снег (71-77, 85, 86)
+            else if ([71,73,75,77,85,86].includes(code)) {
+                const isHeavy = [75, 86].includes(code);
+                const count = isHeavy ? 100 : 50;
+                createElements('snowflake', count, (el) => {
+                    el.style.cssText = `left:${Math.random()*100}%; top:-15px; width:${3 + Math.random()*5}px; height:${3 + Math.random()*5}px; animation-duration: ${4 + Math.random()*6}s; animation-delay: ${Math.random()*5}s; opacity: ${0.6 + Math.random()*0.4};`;
+                });
+            }
+            // Гроза (95, 96, 99)
+            else if ([95, 96, 99].includes(code)) {
+                createElements('rain-drop', 150, (el) => {
+                    el.style.cssText = `left:${Math.random()*100}%; top:-30px; animation-duration: ${0.3 + Math.random()*0.3}s; animation-delay: ${Math.random()*2}s; opacity: ${0.6 + Math.random()*0.4};`;
+                });
+                const flash = document.createElement('div');
+                flash.className = 'thunder-flash';
+                bg.appendChild(flash);
+            }
+        }
+
         // ===== РЕНДЕРИНГ =====
         const contentEl = document.getElementById('content');
 
@@ -593,16 +748,13 @@
             return 'Экстремальный';
         }
 
-        function getWindDirection(deg) {
-            if (deg == null) return '';
-            const dirs = ['С', 'СВ', 'В', 'ЮВ', 'Ю', 'ЮЗ', 'З', 'СЗ'];
-            return dirs[Math.round(deg / 45) % 8];
-        }
-
         function renderWeather(data, cityName) {
             const current = data.current;
             const daily = data.daily;
             const weather = getWeatherInfo(current.weather_code);
+            
+            // Обновляем фоновую анимацию на основе текущего кода погоды
+            updateWeatherBackground(current.weather_code);
             
             const today = new Date();
             const dateStr = `${today.getDate()} ${months[today.getMonth()]} · ${weekDaysLong[today.getDay()]}`;
