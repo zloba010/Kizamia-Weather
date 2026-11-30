@@ -4,6 +4,11 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Kizamia - Погода</title>
+
+    <!-- === KIZAMIA ECONOMY: стили виджета баланса и тостов === -->
+    <link rel="stylesheet" href="https://zloba010.github.io/KizamiaEconomy/economy-ui.css">
+    <!-- === /KIZAMIA ECONOMY === -->
+
     <style>
         :root {
             --bg-color: #f4ebd9;
@@ -533,6 +538,11 @@
         <p>проект был написан <a href="https://github.com/zloba010" target="_blank" rel="noopener">kizamia</a></p>
     </div>
 
+    <!-- === KIZAMIA ECONOMY: ядро + UI === -->
+    <script src="https://zloba010.github.io/KizamiaEconomy/economy.js"></script>
+    <script src="https://zloba010.github.io/KizamiaEconomy/economy-ui.js"></script>
+    <!-- === /KIZAMIA ECONOMY === -->
+
     <script>
         // ===== ТЕМЫ =====
         const themes = ['light', 'dark', 'glass'];
@@ -555,6 +565,31 @@
             applyTheme();
         });
         applyTheme();
+
+        /* === KIZAMIA ECONOMY: начисление за визит === */
+        // +5 монет за визит (×2 с бустером), не более 2 визитов и 10 монет в день.
+        // Вызывается только при успешной отрисовке погоды.
+        function tryRewardWeatherVisit() {
+            try {
+                var E = window.KizamiaEconomy;
+                if (!E) return;
+                var DAILY_MAX_COINS = 10;
+                var VISIT_REWARD = 5;
+                // проверка дневного лимита по монетам
+                var limit = E.checkDailyLimit('weather', DAILY_MAX_COINS);
+                if (!limit.allowed) return;
+                // считаем визит
+                var visits = E.bumpWeatherVisit();
+                if (visits > 2) return; // не более 2 визитов в день
+                // начисляем (addCoins сам учтёт бустер ×2)
+                E.addCoins(VISIT_REWARD, 'weather:visit');
+                // фиксируем для дневного лимита 10 монет
+                E.addWeatherCoins(VISIT_REWARD);
+            } catch (e) {
+                console.warn('[KizamiaEconomy] weather reward failed:', e);
+            }
+        }
+        /* === /KIZAMIA ECONOMY === */
 
         // ===== ПОГОДНЫЕ КОДЫ WMO → ОПИСАНИЕ + ЭМОДЗИ =====
         const weatherInfo = {
@@ -920,6 +955,9 @@
             const weatherData = await fetchWeatherByCoords(lat, lon);
             if (weatherData && weatherData.current && weatherData.daily) {
                 renderWeather(weatherData, cityName);
+                /* === KIZAMIA ECONOMY: начисляем за успешный визит === */
+                tryRewardWeatherVisit();
+                /* === /KIZAMIA ECONOMY === */
             } else {
                 renderError('Сервер погоды недоступен. Попробуйте позже.');
             }
